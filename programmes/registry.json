@@ -249,9 +249,10 @@
       "id": "roussel",
       "candidat": "Fabien Roussel",
       "parti": "PCF",
-      "statut": "attendu",
-      "source": "https://www.fabienroussel2027.fr",
-      "note": "Manifeste publié, pas encore de programme"
+      "statut": "publie",
+      "etendue": "partiel",
+      "source": "https://www.fabienroussel2027.fr/pages/1rwsiNi7SAI0XvTGq0MO4N/nos-propositions",
+      "note": "20 propositions publiées (page « Nos propositions », fin novembre 2026), intégration en cours"
     },
     {
       "id": "ruffin",
