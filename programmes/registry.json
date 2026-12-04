@@ -66,10 +66,12 @@
       "id": "branco",
       "candidat": "Juan Branco",
       "parti": "Les Ruches",
-      "statut": "publie",
+      "titre": "La Voie",
+      "statut": "integre",
       "etendue": "complet",
       "source": "https://ruches.org/le-projet",
-      "note": "Programme « La Voie » publié (845 mesures, 24 thèmes), intégration en cours"
+      "note": "Programme « La Voie » (845 mesures), page officielle ruches.org",
+      "reutilisation": "non"
     },
     {
       "id": "dupont-aignan",
