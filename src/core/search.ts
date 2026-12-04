@@ -1,4 +1,5 @@
-import MiniSearch, { type SearchOptions } from "minisearch";
+import MiniSearch, { type AsPlainObject, type Options, type SearchOptions } from "minisearch";
+import prebuilt from "../../data/search-index.json" with { type: "json" };
 import { measuresById, type MeasureRef } from "./data.js";
 
 // Normalisation française : minuscules, sans accents, élisions retirées,
@@ -29,22 +30,7 @@ interface Doc {
   key: boolean;
 }
 
-const docs: Doc[] = [];
-for (const [id, r] of measuresById) {
-  // Une sous-mesure hérite du chapeau de sa mesure parente pour le contexte.
-  const parent = r.measure.parent ? measuresById.get(`${r.programme.id}:${r.measure.parent}`)?.measure.text : undefined;
-  docs.push({
-    id,
-    text: parent ? `${parent} ${r.measure.text}` : r.measure.text,
-    section: `${r.section.title} ${r.section.intro.join(" ")}`,
-    chapter: r.chapter.title,
-    part: r.part.title,
-    programme: r.programme.id,
-    key: r.measure.key,
-  });
-}
-
-const index = new MiniSearch<Doc>({
+const OPTIONS: Options<Doc> = {
   fields: ["text", "section", "chapter", "part"],
   storeFields: ["programme", "key"],
   processTerm: normalize,
@@ -53,8 +39,37 @@ const index = new MiniSearch<Doc>({
     prefix: (term) => term.length >= 4,
     fuzzy: (term) => (term.length >= 6 ? 0.15 : false),
   },
-});
-index.addAll(docs);
+};
+
+function buildIndex(): MiniSearch<Doc> {
+  const docs: Doc[] = [];
+  for (const [id, r] of measuresById) {
+    // Une sous-mesure hérite du chapeau de sa mesure parente pour le contexte.
+    const parent = r.measure.parent ? measuresById.get(`${r.programme.id}:${r.measure.parent}`)?.measure.text : undefined;
+    docs.push({
+      id,
+      text: parent ? `${parent} ${r.measure.text}` : r.measure.text,
+      section: `${r.section.title} ${r.section.intro.join(" ")}`,
+      chapter: r.chapter.title,
+      part: r.part.title,
+      programme: r.programme.id,
+      key: r.measure.key,
+    });
+  }
+  const built = new MiniSearch<Doc>(OPTIONS);
+  built.addAll(docs);
+  return built;
+}
+
+// Index précalculé au build (scripts/index.mjs) : le construire au démarrage
+// dépasse la limite de CPU au démarrage des Workers Cloudflare. Reconstruit ici
+// s'il est absent (null, écrit par build.mjs) ou ne correspond pas aux données.
+const pre = prebuilt as unknown as AsPlainObject | null;
+const loaded = pre ? MiniSearch.loadJS<Doc>(pre, OPTIONS) : null;
+const index = loaded && loaded.documentCount === measuresById.size ? loaded : buildIndex();
+
+/** Index sérialisé, écrit dans data/search-index.json par scripts/index.mjs. */
+export const serializeIndex = () => index.toJSON();
 
 export interface SearchOpts {
   programmes?: string[];

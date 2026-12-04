@@ -8,7 +8,7 @@
   },
   "scripts": {
     "scrape": "node scripts/build.mjs --fetch",
-    "build": "node scripts/build.mjs && tsc -p tsconfig.json",
+    "build": "node scripts/build.mjs && tsc -p tsconfig.json && node scripts/index.mjs",
     "typecheck": "node scripts/build.mjs && tsc -p tsconfig.json --noEmit",
     "test": "node test/make-fixture.mjs && vitest run",
     "dev": "wrangler dev",

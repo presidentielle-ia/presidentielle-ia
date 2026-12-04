@@ -8,4 +8,5 @@ dist/
 # `pnpm scrape` les télécharge depuis les sites officiels.
 data/
 test/fixtures/bundle.json
+test/fixtures/search-index.json
 *.bak

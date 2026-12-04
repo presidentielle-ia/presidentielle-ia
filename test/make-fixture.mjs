@@ -30,3 +30,5 @@ const programmes = [
 await mkdir(new URL("./fixtures/", import.meta.url), { recursive: true });
 const changelog = [{ date: "2026-11-08", id: "demo", ajoutees: 1, retirees: 0, total: 3, exemples: ["Augmenter le SMIC de 5 %"] }];
 await writeFile(new URL("./fixtures/bundle.json", import.meta.url), JSON.stringify({ generatedAt: "test", programmes, changelog }));
+// Index de recherche : toujours reconstruit à partir du jeu de test.
+await writeFile(new URL("./fixtures/search-index.json", import.meta.url), "null");

@@ -68,5 +68,7 @@ programmes.sort(byName);
 await mkdir(new URL("data/", root), { recursive: true });
 const changelog = existsSync(new URL("data/changelog.json", root)) ? JSON.parse(await readFile(new URL("data/changelog.json", root), "utf8")).slice(0, 100) : [];
 await writeFile(new URL("data/bundle.json", root), JSON.stringify({ generatedAt: new Date().toISOString(), programmes, changelog }));
+// Index de recherche : invalidé ici, recalculé après compilation par scripts/index.mjs.
+await writeFile(new URL("data/search-index.json", root), "null");
 
 console.log(`bundle : ${programmes.length} entrées, ${programmes.filter((p) => p.statut === "integre").length} intégrée(s)${RIGHTS ? " (droits de réutilisation exigés)" : ""}`);
