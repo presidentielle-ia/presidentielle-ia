@@ -99,3 +99,43 @@ export function search(query: string, opts: SearchOpts): Map<string, MeasureRef[
   }
   return grouped;
 }
+
+/**
+ * Variante pour l'outil « comparer » : sépare, pour chaque programme, les
+ * mesures qui contiennent tous les termes de la recherche (« full ») de celles
+ * qui n'en contiennent qu'une partie (« partial »). Les secondes ne répondent
+ * pas forcément à la question (ex. « départ à la retraite » d'un corps
+ * d'enseignants pour une question sur l'âge légal) : elles sont présentées à
+ * part, avec un avertissement. Même règle pour tous les programmes.
+ */
+export function searchSplit(
+  query: string,
+  opts: Omit<SearchOpts, "perProgramme"> & { perProgramme: number; partialMax: number },
+): Map<string, { full: MeasureRef[]; partial: MeasureRef[] }> {
+  const common: SearchOptions = {
+    filter: (r) =>
+      (!opts.programmes?.length || opts.programmes.includes(r.programme)) && (!opts.keyOnly || r.key === true),
+    boostDocument: (_id, _t, stored) => (stored?.key ? 1.3 : 1),
+  };
+  const out = new Map<string, { full: MeasureRef[]; partial: MeasureRef[] }>();
+  const slot = (pid: string) => {
+    let v = out.get(pid);
+    if (!v) out.set(pid, (v = { full: [], partial: [] }));
+    return v;
+  };
+  const full = index.search(query, { ...common, combineWith: "AND" });
+  const seen = new Set(full.map((r) => r.id));
+  for (const r of full) {
+    const ref = measuresById.get(r.id as string)!;
+    const v = slot(ref.programme.id);
+    if (v.full.length < opts.perProgramme) v.full.push(ref);
+  }
+  for (const r of index.search(query, { ...common, combineWith: "OR" })) {
+    if (seen.has(r.id)) continue;
+    const ref = measuresById.get(r.id as string)!;
+    const v = slot(ref.programme.id);
+    const room = Math.min(opts.partialMax, opts.perProgramme - v.full.length);
+    if (v.partial.length < room) v.partial.push(ref);
+  }
+  return out;
+}

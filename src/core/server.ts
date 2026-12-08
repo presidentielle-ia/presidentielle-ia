@@ -15,7 +15,7 @@ import {
   type MeasureRef,
   type Section,
 } from "./data.js";
-import { search } from "./search.js";
+import { search, searchSplit } from "./search.js";
 
 export const SERVER_NAME = "presidentielle-ia";
 export const SERVER_VERSION = "0.3.0";
@@ -91,6 +91,24 @@ function fmtGrouped(query: string, grouped: Map<string, MeasureRef[]>, targets: 
   return out.join("\n") + pendingNote();
 }
 
+function fmtCompared(query: string, split: ReturnType<typeof searchSplit>, targets: Integrated[]): string {
+  const out = [`Résultats pour « ${query} » (ordre alphabétique des candidats) :`, ""];
+  for (const p of targets) {
+    const { full = [], partial = [] } = split.get(p.id) ?? {};
+    out.push(`## ${label(p)} — « ${p.titre} »${p.etendue === "partiel" ? " (programme partiel)" : ""}`);
+    if (full.length) out.push(full.map(fmtHit).join("\n"));
+    else out.push(`_Position non renseignée : aucune mesure de ce programme ne contient l'ensemble des termes de « ${query} »._`);
+    if (partial.length)
+      out.push(
+        "",
+        "Correspondances partielles (ne contiennent qu'une partie des termes ; elles ne répondent pas forcément à la question : vérifier le contexte avant de les citer comme position du candidat) :",
+        partial.map(fmtHit).join("\n"),
+      );
+    out.push("");
+  }
+  return out.join("\n") + pendingNote();
+}
+
 const targetsOf = (ids?: string[]) => (ids?.length ? INTEGRATED.filter((p) => ids.includes(p.id)) : INTEGRATED);
 
 export function createServer(): McpServer {
@@ -162,8 +180,8 @@ export function createServer(): McpServer {
       annotations: READ_ONLY,
     },
     async ({ sujet, programmes }) => {
-      const grouped = search(sujet, { programmes, perProgramme: 6 });
-      return text(fmtGrouped(sujet, grouped, targetsOf(programmes)));
+      const split = searchSplit(sujet, { programmes, perProgramme: 6, partialMax: 3 });
+      return text(fmtCompared(sujet, split, targetsOf(programmes)));
     },
   );
 
