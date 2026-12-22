@@ -1,5 +1,5 @@
 {
-  "$comment": "Candidats suivis pour la présidentielle 2027 (33 candidatures déclarées retenues, dont 1 retirée, selon la règle de couverture (déclaration publique + 2 médias nationaux) ; franceinfo en recense 36 au 9/11/2026). statut : integre (texte disponible dans l'outil) | publie (programme officiel publié, pas encore intégré) | attendu (pas encore de programme officiel). etendue : complet | partiel. Vérifié le 2026-11-22. reutilisation : licence (licence ouverte compatible) | autorisation (accord écrit obtenu) | non (tous droits réservés, pas d'accord) ; avec REQUIRE_REUSE_RIGHTS=1, seuls licence/autorisation sont intégrés ; retire = texte retiré à la demande de l'ayant droit (tous modes).",
+  "$comment": "Candidats suivis pour la présidentielle 2027 (34 candidatures déclarées retenues, dont 1 retirée, selon la règle de couverture (déclaration publique + 2 médias nationaux) ; franceinfo en recense 36 au 9/11/2026). statut : integre (texte disponible dans l'outil) | publie (programme officiel publié, pas encore intégré) | attendu (pas encore de programme officiel). etendue : complet | partiel. Vérifié le 2026-11-22. reutilisation : licence (licence ouverte compatible) | autorisation (accord écrit obtenu) | non (tous droits réservés, pas d'accord) ; avec REQUIRE_REUSE_RIGHTS=1, seuls licence/autorisation sont intégrés ; retire = texte retiré à la demande de l'ayant droit (tous modes).",
   "programmes": [
     {
       "id": "arthaud",
@@ -194,6 +194,13 @@
       "statut": "attendu",
       "source": "https://trajectoire2027.fr/",
       "note": "Candidature annoncée début 2026"
+    },
+    {
+      "id": "petit",
+      "candidat": "Philippe Petit",
+      "parti": "Udem",
+      "statut": "attendu",
+      "note": "Candidature confirmée en septembre 2026"
     },
     {
       "id": "philippe",
