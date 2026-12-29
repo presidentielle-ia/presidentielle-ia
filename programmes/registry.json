@@ -191,9 +191,10 @@
       "id": "mlekuz",
       "candidat": "Manolo Mlekuz",
       "parti": "Trajectoire",
-      "statut": "attendu",
-      "source": "https://trajectoire2027.fr/",
-      "note": "Candidature annoncée début 2026"
+      "statut": "publie",
+      "etendue": "complet",
+      "source": "https://trajectoire2027.fr/programme",
+      "note": "Programme publié (processus constituant, PDF de 22 pages), intégration en cours"
     },
     {
       "id": "petit",
