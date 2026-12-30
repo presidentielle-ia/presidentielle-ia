@@ -57,16 +57,22 @@ for (const entry of registry.programmes) {
   const m = (meta[entry.id] ??= { firstSeenAt: old?.retrievedAt ?? today });
   const hash = hashOf(fresh);
   if (m.hash && m.hash !== hash) {
-    const before = new Set(old ? measures(old).map((x) => x.text) : []);
-    const after = new Set(measures(fresh).map((x) => x.text));
-    const added = [...after].filter((t) => !before.has(t));
+    // Comparaison à la typographie près (apostrophes, espaces) : un simple
+    // changement d'apostrophes sur le site n'est pas une mesure modifiée.
+    const norm = (t) => t.replace(/[’‘ʼ]/g, "'").replace(/[\u00a0\u202f]/g, " ").replace(/\s+/g, " ").trim();
+    const before = new Set(old ? measures(old).map((x) => norm(x.text)) : []);
+    const afterTexts = [...new Set(measures(fresh).map((x) => x.text))];
+    const after = new Set(afterTexts.map(norm));
+    const added = afterTexts.filter((t) => !before.has(norm(t)));
     const removed = [...before].filter((t) => !after.has(t));
-    m.updatedAt = today;
     const sus = suspects(added);
     if (sus.length) summary.suspicious.push({ id: entry.id, textes: sus });
-    const change = { date: today, id: entry.id, ajoutees: added.length, retirees: removed.length, total: fresh.stats.measures, exemples: added.slice(0, 3).map((t) => t.slice(0, 160)) };
-    changelog.unshift(change);
-    summary.changed.push(change);
+    if (added.length || removed.length) {
+      m.updatedAt = today;
+      const change = { date: today, id: entry.id, ajoutees: added.length, retirees: removed.length, total: fresh.stats.measures, exemples: added.slice(0, 3).map((t) => t.slice(0, 160)) };
+      changelog.unshift(change);
+      summary.changed.push(change);
+    } else summary.unchanged.push(entry.id);
   } else {
     summary.unchanged.push(entry.id);
   }
