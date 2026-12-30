@@ -46,9 +46,10 @@ for (const sec of sections) {
     const sId = `${cId}s${g + 1}`;
     const lead = grp.childNodes.find((c) => c.tagName === "P");
     const measures = grp.querySelectorAll("[id^=m-]").map((m, k) => {
-      // Second <span> = texte ; le premier est le losange décoratif.
-      const spans = m.querySelectorAll("span");
-      const text = plain((spans.at(-1) ?? m).text);
+      // Texte = contenu de la mesure, sans le losange décoratif (aria-hidden)
+      // ni les liens « questions » ajoutés sous certaines mesures (« … ? → »).
+      m.querySelectorAll("[aria-hidden=true], a").forEach((n) => n.remove());
+      const text = plain(m.text);
       if (!text) throw new Error(`branco : mesure vide ${m.id}`);
       return { id: `${sId}m${k + 1}`, key: false, text, url: `${BASE}#${m.id}` };
     });
